@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>מחשבון זכויות מילואים – רשמי</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4fdf8;
+      color: #222;
+      direction: rtl;
+      max-width: 700px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #0a6b4e;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 15px 0 5px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #0a6b4e;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #08503c;
+    }
+    .results {
+      background: #e8f5e9;
+      border: 1px solid #b2dfdb;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>מחשבון זכויות מילואים</h1>
+
+  <label>לאיזה מערך אתה משויך?</label>
+  <select id="role" onchange="toggleRole(); updateVisibility();">
+    <option value="" selected disabled>בחר מערך...</option>
+    <option value="לוחם">לוחם</option>
+    <option value="הגנה מרחבית">הגנה מרחבית</option>
+    <option value="תומך">תומך (ג'וב/עורפי)</option>
+  </select>
+
+  <div id="positionDiv" class="hidden">
+    <label>מה התפקיד שלך?</label>
+    <select id="position">
+      <option value="ללא">ללא תפקיד פיקודי</option>
+      <option value="מ"מ">מ"מ</option>
+      <option value="סמ"פ">סמ"פ</option>
+      <option value="מ"פ">מ"פ</option>
+      <option value="סמג"ד">סמג"ד</option>
+      <option value="מג"ד">מג"ד</option>
+    </select>
+  </div>
+
+  <label>כמה ימי צו 8 ביצעת מ־7.10 ועד סוף 2024?</label>
+  <input type="number" id="days2024" onchange="updateVisibility()" />
+
+  <label>כמה ימי צו 8 ביצעת בשנת 2025?</label>
+  <input type="number" id="days2025" onchange="updateVisibility()" />
+
+  <div id="familyDiv" class="hidden">
+    <label>יש לך ילד עד גיל 14?</label>
+    <select id="child14" onchange="updateVisibility()">
+      <option value="true">כן</option>
+      <option value="false">לא</option>
+    </select>
+
+    <label>יש לך ילד עד גיל 18?</label>
+    <select id="child18">
+      <option value="true">כן</option>
+      <option value="false">לא</option>
+    </select>
+  </div>
+
+  <div id="studentDiv" class="hidden">
+    <label>האם אתה סטודנט בשנת הלימודים תשפ"ה?</label>
+    <select id="student">
+      <option value="true">כן</option>
+      <option value="false">לא</option>
+    </select>
+  </div>
+
+  <button onclick="calculate()">חשב זכויות</button>
+
+  <div id="results" class="results"></div>
+
+  <script>
+    function toggleRole() {
+      const role = document.getElementById('role').value;
+      const div = document.getElementById('positionDiv');
+      div.style.display = (role === 'לוחם') ? 'block' : 'none';
+    }
+
+    function updateVisibility() {
+      const days2024 = parseInt(document.getElementById('days2024').value) || 0;
+      const days2025 = parseInt(document.getElementById('days2025').value) || 0;
+      const totalDays = days2024 + days2025;
+
+      document.getElementById('familyDiv').style.display = totalDays >= 8 ? 'block' : 'none';
+      document.getElementById('studentDiv').style.display = days2025 >= 50 ? 'block' : 'none';
+    }
+
+    function calculate() {
+      const role = document.getElementById('role').value;
+      const position = document.getElementById('position')?.value || 'ללא';
+      const days2024 = parseInt(document.getElementById('days2024').value) || 0;
+      const days2025 = parseInt(document.getElementById('days2025').value) || 0;
+      const hasChild14 = document.getElementById('child14')?.value === 'true';
+      const hasChild18 = document.getElementById('child18')?.value === 'true';
+      const isStudent = document.getElementById('student')?.value === 'true';
+
+      let result = "<h3>הטבות:</h3><ul>";
+      let total = 0;
+
+      if (days2024 >= 31 && days2025 >= 120) {
+        const rate = role === 'לוחם' ? 133 : role === 'הגנה מרחבית' ? 60 : 40;
+        const amount = 120 * rate;
+        result += `<li>תגמול נוסף: ₪${amount.toLocaleString()}</li>`;
+        total += amount;
+      }
+
+      if (role === 'לוחם' && (days2024 + days2025) >= 60) {
+        const voucher = hasChild14 ? 4500 : 3500;
+        result += `<li>שובר חופשה: ₪${voucher}</li>`;
+        total += voucher;
+      }
+
+      if (hasChild14 && (days2024 + days2025) >= 8) {
+        result += `<li>מענק משפחה: ₪2,000</li>`;
+        total += 2000;
+      }
+
+      if (hasChild14 && (days2024 + days2025) >= 40) {
+        const per10 = role === 'לוחם' ? 833 : 500;
+        const count = Math.floor((days2024 + days2025) / 10);
+        const bonus = per10 * count;
+        result += `<li>מענק משפחה מוגדל: ₪${bonus}</li>`;
+        total += bonus;
+      }
+
+      if ((days2024 + days2025) >= 45) {
+        result += `<li>מענק מילואים פעיל: ₪1,250</li>`;
+        total += 1250;
+      }
+
+      if (hasChild18 && (days2024 + days2025) >= 30) {
+        result += `<li>השתתפות בטיפולים נפשיים: ₪3,000</li>`;
+        total += 3000;
+      }
+
+      if (isStudent && days2025 >= 50 && role === 'לוחם') {
+        result += `<li>סיוע בשכר לימוד לסטודנטים: ₪11,653</li>`;
+        total += 11653;
+      }
+
+      if (role === 'לוחם' && days2024 >= 30 && days2025 >= 30) {
+        result += `<li>תוכנית עמיתים: 12,000 מטבעות</li>`;
+      }
+
+      if (role === 'לוחם' && days2025 >= 10) {
+        const wallet = Math.min(days2025 * 30, 5000);
+        result += `<li>ארנק דיגיטלי: ₪${wallet}</li>`;
+        total += wallet;
+      }
+
+      result += `</ul><strong>סה"כ זכויות בכסף: ₪${total.toLocaleString()}</strong>`;
+      document.getElementById('results').innerHTML = result;
+    }
+  </script>
+</body>
+</html>
